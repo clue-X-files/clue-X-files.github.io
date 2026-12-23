@@ -7,8 +7,15 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #141517;
-      background-image: radial-gradient(circle at 50% 40%, #232529 0%, #0d0e10 100%);
+      background-color: #0e1014;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(255, 42, 42, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(46, 204, 113, 0.06) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #1d2026 0%, #090a0d 100%);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+      background-attachment: fixed;
       color: #e5e5e5;
       font-family: 'Courier New', Courier, monospace;
       min-height: 100vh;
@@ -164,9 +171,47 @@
     .book-item span { font-size: 0.75rem; color: #888; }
     .logo { font-size: 3.2rem; font-weight: bold; letter-spacing: 0.35rem; color: #ff2a2a; text-shadow: 0 0 18px rgba(255,42,42,0.65); }
     .subtitle { margin-top: 8px; font-size: 0.95rem; color: #888; letter-spacing: 0.2rem; }
-    .card { margin-top: 35px; border: 1px solid #2a2d36; background: #111319; padding: 25px; border-radius: 10px; }
+    .card {
+      position: relative;
+      margin-top: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(17, 19, 25, 0.88);
+      backdrop-filter: blur(6px);
+      padding: 26px 24px;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: #ff2a2a;
+      pointer-events: none;
+    }
+    .card::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #ff2a2a;
+      border-left: 2px solid #ff2a2a;
+      border-radius: 10px 0 0 0;
+    }
+    .card::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid #ff2a2a;
+      border-right: 2px solid #ff2a2a;
+      border-radius: 0 0 10px 0;
+    }
     .status { color: #2ecc71; font-size: 0.85rem; margin-bottom: 15px; }
     .hint { color: #aaa; font-size: 0.9rem; line-height: 1.5; }
+    .footer-meta {
+      margin-top: 26px;
+      font-size: 0.7rem;
+      letter-spacing: 0.14rem;
+      color: #5a606e;
+    }
   </style>
 </head>
 <body>
@@ -206,6 +251,7 @@
       <div class="status">● SYSTEM ONLINE // BEREIT ZUM SCANNEN</div>
       <p class="hint">Scanne einen QR-Code aus deinem <strong>CLUE_X</strong>-Buch mit deiner Smartphone-Kamera, um Sprachnachrichten, Beweismittel und interaktive Rätsel zu entschlüsseln.</p>
     </div>
+    <div class="footer-meta">ARCHIV-STATUS: AKTIV // VERSCHLÜSSELTE VERBINDUNG</div>
   </div>
   <script>
     var introTimer = null;
