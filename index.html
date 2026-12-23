@@ -3,34 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CLUE_X | Interaktive Krimi-Rätsel</title>
+  <title>CLUE_X | Interaktive Krimi-Akten</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background-color: #090a0d;
+      background-color: #141517;
+      background-image:
+        radial-gradient(circle at 50% 40%, #232529 0%, #0d0e10 100%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
       color: #e5e5e5;
       font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
       text-align: center;
+      overflow-x: hidden;
+    }
+
+    #start-screen, #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
       padding: 20px;
     }
+    #intro-screen {
+      display: none;
+      z-index: 90;
+      background: #090a0d;
+    }
+    #intro-screen img {
+      max-width: 92vw;
+      max-height: 75vh;
+      border-radius: 6px;
+    }
+
+    /* Rustikale Archiv-Akte */
+    .folder-wrapper {
+      position: relative;
+      width: 300px;
+      max-width: 88vw;
+      cursor: pointer;
+      transform: rotate(-1.5deg);
+      transition: transform 0.25s ease, filter 0.25s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .folder-wrapper:hover, .folder-wrapper:active {
+      transform: rotate(0deg) scale(1.03);
+      filter: brightness(1.08);
+    }
+    .folder-tab {
+      width: 125px;
+      height: 26px;
+      background: linear-gradient(180deg, #4b4944 0%, #3a3834 100%);
+      border: 1px solid #5c5952;
+      border-bottom: none;
+      border-radius: 6px 12px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: bold;
+      letter-spacing: 0.12rem;
+      color: #b8b3a8;
+    }
+    .folder-body {
+      position: relative;
+      height: 210px;
+      background:
+        repeating-linear-gradient(-35deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 5px),
+        radial-gradient(circle at 20% 20%, #4d4b46 0%, #32312e 75%, #262523 100%);
+      border: 1px solid #5c5952;
+      border-radius: 0 8px 8px 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 18px 35px rgba(0,0,0,0.75), inset 0 0 25px rgba(0,0,0,0.55);
+      overflow: hidden;
+    }
+    .folder-body::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #252422 50%, #141517 51%);
+    }
+    .folder-title {
+      margin-top: 12px;
+      font-size: 2.1rem;
+      font-weight: bold;
+      letter-spacing: 0.25rem;
+      color: #d6d2c9;
+      text-shadow: 1px 2px 3px rgba(0,0,0,0.8);
+    }
+    .folder-title span { color: #ff2a2a; }
+    .stamp {
+      border: 2px solid rgba(255, 42, 42, 0.75);
+      color: rgba(255, 42, 42, 0.85);
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 3px 10px;
+      letter-spacing: 0.15rem;
+      transform: rotate(-6deg);
+    }
+    .open-now {
+      width: 85%;
+      padding: 10px 14px;
+      background: rgba(15, 16, 19, 0.75);
+      border: 1px solid #ff2a2a;
+      color: #ff2a2a;
+      font-size: 0.95rem;
+      font-weight: bold;
+      letter-spacing: 0.22rem;
+      border-radius: 4px;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 42, 42, 0.25); }
+      50% { box-shadow: 0 0 18px rgba(255, 42, 42, 0.6); }
+    }
+    .skip-btn {
+      position: absolute;
+      bottom: 25px;
+      right: 25px;
+      background: none;
+      border: none;
+      color: #777;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Hauptseite */
+    #main-content {
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #main-content.visible { opacity: 1; }
     .logo {
-      font-size: 3.5rem;
+      font-size: 3.2rem;
       font-weight: bold;
       letter-spacing: 0.35rem;
       color: #ff2a2a;
       text-shadow: 0 0 18px rgba(255, 42, 42, 0.65);
     }
-    .cursor { animation: blink 1s infinite; }
-    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .subtitle { margin-top: 8px; font-size: 0.95rem; color: #888; letter-spacing: 0.2rem; }
     .card {
-      margin-top: 40px;
-      border: 1px solid #222630;
+      margin-top: 35px;
+      border: 1px solid #2a2d36;
       background: #111319;
       padding: 25px;
       border-radius: 10px;
@@ -42,11 +174,91 @@
   </style>
 </head>
 <body>
-  <div class="logo">CLUE<span style="color:#fff;">_</span>X<span class="cursor">_</span></div>
-  <div class="subtitle">INTERAKTIVE KRIMI-AKTEN</div>
-  <div class="card">
-    <div class="status">● SYSTEM ONLINE // BEREIT ZUM SCANNEN</div>
-    <p class="hint">Scanne einen QR-Code aus deinem <strong>CLUE_X</strong>-Buch mit deiner Smartphone-Kamera, um Sprachnachrichten, Beweismittel und interaktive Rätsel zu entschlüsseln.</p>
+
+  <div id="start-screen">
+    <div class="folder-wrapper" onclick="startIntro()">
+      <div class="folder-tab">AKTE #001</div>
+      <div class="folder-body">
+        <div class="folder-title">CLUE<span>_</span>X</div>
+        <div class="stamp">STRENG VERTRAULICH</div>
+        <div class="open-now">▶ OPEN NOW</div>
+      </div>
+    </div>
   </div>
+
+  <div id="intro-screen">
+    <img id="intro-gif" src="" alt="CLUE_X Intro">
+    <button class="skip-btn" onclick="endIntro()">ÜBERSPRINGEN >></button>
+  </div>
+
+  <div id="main-content">
+    <div class="logo">CLUE<span style="color:#fff;">_</span>X</div>
+    <div class="subtitle">INTERAKTIVE KRIMI-AKTEN</div>
+    <div class="card">
+      <div class="status">● SYSTEM ONLINE // BEREIT ZUM SCANNEN</div>
+      <p class="hint">Scanne einen QR-Code aus deinem <strong>CLUE_X</strong>-Buch mit deiner Smartphone-Kamera, um Sprachnachrichten, Beweismittel und interaktive Rätsel zu entschlüsseln.</p>
+    </div>
+  </div>
+
+  <script>
+    let introTimer;
+    let audioCtx;
+
+    function playDeepBassIntro() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      const now = audioCtx.currentTime;
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.01, now);
+      masterGain.gain.exponentialRampToValueAtTime(0.45, now + 4.5);
+      masterGain.gain.setValueAtTime(0.45, now + 5.8);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 7.0);
+      masterGain.connect(audioCtx.destination);
+
+      const startFreqs =;
+      const targetFreqs = [36.71, 73.42, 110.00, 146.83, 174.61, 220.00];
+
+      startFreqs.forEach((fStart, i) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        osc.type = i < 2 ? 'sawtooth' : 'triangle';
+
+        osc.frequency.setValueAtTime(fStart, now);
+        osc.frequency.linearRampToValueAtTime(fStart * 0.85, now + 1.5);
+        osc.frequency.exponentialRampToValueAtTime(targetFreqs[i], now + 4.3);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(180, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + 4.5);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 7.0);
+      });
+    }
+
+    function startIntro() {
+      document.getElementById('start-screen').style.display = 'none';
+      const introScreen = document.getElementById('intro-screen');
+      const gif = document.getElementById('intro-gif');
+
+      gif.src = 'clue_x_intro_smooth_24fps.webp?t=' + new Date().getTime();
+      introScreen.style.display = 'flex';
+      playDeepBassIntro();
+
+      introTimer = setTimeout(endIntro, 7000);
+    }
+
+    function endIntro() {
+      clearTimeout(introTimer);
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+      }
+      document.getElementById('intro-screen').style.display = 'none';
+      document.getElementById('main-content').classList.add('visible');
+    }
+  </script>
 </body>
 </html>
