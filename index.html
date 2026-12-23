@@ -176,7 +176,7 @@
 <body>
 
   <div id="start-screen">
-    <div class="folder-wrapper" onclick="startIntro()">
+    <div class="folder-wrapper" id="open-folder">
       <div class="folder-tab">AKTE #001</div>
       <div class="folder-body">
         <div class="folder-title">CLUE<span>_</span>X</div>
@@ -188,7 +188,7 @@
 
   <div id="intro-screen">
     <img id="intro-gif" src="" alt="CLUE_X Intro">
-    <button class="skip-btn" onclick="endIntro()">ÜBERSPRINGEN >></button>
+    <button class="skip-btn" id="skip-intro">ÜBERSPRINGEN &gt;&gt;</button>
   </div>
 
   <div id="main-content">
@@ -201,33 +201,40 @@
   </div>
 
   <script>
-    let introTimer;
-    let audioCtx;
+    var introTimer = null;
+    var audioCtx = null;
 
     function playDeepBassIntro() {
       try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
         audioCtx = new AudioContext();
-        const now = audioCtx.currentTime;
+        var now = audioCtx.currentTime;
 
-        const masterGain = audioCtx.createGain();
+        var masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(0.01, now);
         masterGain.gain.exponentialRampToValueAtTime(0.45, now + 4.5);
         masterGain.gain.setValueAtTime(0.45, now + 5.8);
         masterGain.gain.exponentialRampToValueAtTime(0.001, now + 7.0);
         masterGain.connect(audioCtx.destination);
 
-        const startFreqs =;
-        const targetFreqs = [36.71, 73.42, 110.00, 146.83, 174.61, 220.00];
+        var pairs = new Array(
+          { s: 55, t: 36.71, type: 'sawtooth' },
+          { s: 62, t: 73.42, type: 'sawtooth' },
+          { s: 73, t: 110.00, type: 'triangle' },
+          { s: 82, t: 146.83, type: 'triangle' },
+          { s: 98, t: 174.61, type: 'triangle' },
+          { s: 110, t: 220.00, type: 'triangle' }
+        );
 
-        startFreqs.forEach((fStart, i) => {
-          const osc = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
-          osc.type = i < 2 ? 'sawtooth' : 'triangle';
+        pairs.forEach(function(item) {
+          var osc = audioCtx.createOscillator();
+          var filter = audioCtx.createBiquadFilter();
+          osc.type = item.type;
 
-          osc.frequency.setValueAtTime(fStart, now);
-          osc.frequency.linearRampToValueAtTime(fStart * 0.85, now + 1.5);
-          osc.frequency.exponentialRampToValueAtTime(targetFreqs[i], now + 4.3);
+          osc.frequency.setValueAtTime(item.s, now);
+          osc.frequency.linearRampToValueAtTime(item.s * 0.85, now + 1.5);
+          osc.frequency.exponentialRampToValueAtTime(item.t, now + 4.3);
 
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(180, now);
@@ -243,10 +250,10 @@
 
     function startIntro() {
       document.getElementById('start-screen').style.display = 'none';
-      const introScreen = document.getElementById('intro-screen');
-      const gif = document.getElementById('intro-gif');
+      var introScreen = document.getElementById('intro-screen');
+      var gif = document.getElementById('intro-gif');
 
-      gif.src = 'clue_x_intro_smooth_24fps.webp?t=' + new Date().getTime();
+      gif.src = 'clue_x_intro_smooth_24fps.webp?t=' + Date.now();
       introScreen.style.display = 'flex';
       playDeepBassIntro();
 
@@ -254,13 +261,18 @@
     }
 
     function endIntro() {
-      clearTimeout(introTimer);
-      if (audioCtx && audioCtx.state !== 'closed') {
-        audioCtx.close().catch(() => {});
-      }
+      if (introTimer) clearTimeout(introTimer);
+      try {
+        if (audioCtx && audioCtx.state !== 'closed') {
+          audioCtx.close();
+        }
+      } catch (e) {}
       document.getElementById('intro-screen').style.display = 'none';
       document.getElementById('main-content').classList.add('visible');
     }
+
+    document.getElementById('open-folder').addEventListener('click', startIntro);
+    document.getElementById('skip-intro').addEventListener('click', endIntro);
   </script>
 </body>
 </html>
