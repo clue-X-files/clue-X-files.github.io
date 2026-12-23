@@ -205,38 +205,40 @@
     let audioCtx;
 
     function playDeepBassIntro() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-      const now = audioCtx.currentTime;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        const now = audioCtx.currentTime;
 
-      const masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.01, now);
-      masterGain.gain.exponentialRampToValueAtTime(0.45, now + 4.5);
-      masterGain.gain.setValueAtTime(0.45, now + 5.8);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 7.0);
-      masterGain.connect(audioCtx.destination);
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.01, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.45, now + 4.5);
+        masterGain.gain.setValueAtTime(0.45, now + 5.8);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 7.0);
+        masterGain.connect(audioCtx.destination);
 
-      const startFreqs =;
-      const targetFreqs = [36.71, 73.42, 110.00, 146.83, 174.61, 220.00];
+        const startFreqs =;
+        const targetFreqs = [36.71, 73.42, 110.00, 146.83, 174.61, 220.00];
 
-      startFreqs.forEach((fStart, i) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        osc.type = i < 2 ? 'sawtooth' : 'triangle';
+        startFreqs.forEach((fStart, i) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          osc.type = i < 2 ? 'sawtooth' : 'triangle';
 
-        osc.frequency.setValueAtTime(fStart, now);
-        osc.frequency.linearRampToValueAtTime(fStart * 0.85, now + 1.5);
-        osc.frequency.exponentialRampToValueAtTime(targetFreqs[i], now + 4.3);
+          osc.frequency.setValueAtTime(fStart, now);
+          osc.frequency.linearRampToValueAtTime(fStart * 0.85, now + 1.5);
+          osc.frequency.exponentialRampToValueAtTime(targetFreqs[i], now + 4.3);
 
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(180, now);
-        filter.frequency.exponentialRampToValueAtTime(1600, now + 4.5);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(180, now);
+          filter.frequency.exponentialRampToValueAtTime(1600, now + 4.5);
 
-        osc.connect(filter);
-        filter.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 7.0);
-      });
+          osc.connect(filter);
+          filter.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 7.0);
+        });
+      } catch (e) {}
     }
 
     function startIntro() {
