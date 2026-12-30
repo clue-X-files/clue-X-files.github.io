@@ -2,10 +2,10 @@
 
 # CLUE_X
 
-Interaktive Krimi-Akten und Web-Begleiter zu den **CLUE_X**-Büchern.
+## Interaktive Krimi-Akten und Web-Begleiter zu den **CLUE_X**-Büchern.
 
-## Live-Seite
+### Live-Seite
 https://clue-x-files.github.io
 
-## Kontakt
+### Kontakt
 clue_X_support@proton.me
